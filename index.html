@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>¡Vamos! Spaans oefenen</title>
+<style>
+  :root{
+    --groen:#2a9d8f; --groen-donker:#1d7a70; --groen-licht:#e6f4f1;
+    --accent:#e9c46a; --bg:#f4f7f5; --kaart:#ffffff;
+    --tekst:#22333b; --grijs:#7a8b8f; --fout:#e76f51; --lijn:#e4ebe7;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--tekst);
+       min-height:100vh; padding-bottom:92px;}
+  header{background:var(--groen); color:#fff; padding:16px 18px 14px; position:sticky; top:0; z-index:5;}
+  .kop-rij{display:flex; align-items:center; gap:10px;}
+  .km{font-size:.85rem; opacity:.95; margin-left:2px;}
+  .combo{background:rgba(255,255,255,.22); border-radius:12px; padding:3px 10px; font-size:.78rem; font-weight:700;}
+  .kop-titel{margin-left:auto; font-weight:700; font-size:1rem;}
+  .sessie-bar{display:flex; align-items:center; gap:8px; margin-top:12px;}
+  .sessie-teller{font-size:.75rem; opacity:.9; white-space:nowrap;}
+  .seg-bar{flex:1; height:9px; background:rgba(255,255,255,.25); border-radius:8px; overflow:hidden;}
+  .seg-bar i{display:block; height:100%; background:var(--accent); border-radius:8px; transition:width .35s;}
+  main{padding:16px; max-width:520px; margin:0 auto;}
+  nav{position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; border-top:1px solid var(--lijn);
+      padding:8px 6px calc(8px + env(safe-area-inset-bottom)); z-index:5;}
+  nav button{flex:1; background:none; border:none; font-size:.68rem; color:var(--grijs); padding:4px 2px;}
+  nav button .ico{font-size:1.3rem; display:block;}
+  nav button.actief{color:var(--groen-donker); font-weight:700;}
+  .knop{display:block; width:100%; border:none; border-radius:16px; padding:16px; font-size:1.05rem; font-weight:700;
+        background:var(--groen); color:#fff; cursor:pointer;}
+  .knop:active{transform:scale(.98);}
+  .knop.sec{background:#fff; color:var(--tekst); border:2px solid var(--lijn);}
+  .knop.sec:active{background:var(--groen-licht);}
+
+  /* De vraag: groot en centraal */
+  .vraagbord{background:var(--kaart); border-radius:24px; padding:34px 20px 24px; box-shadow:0 4px 18px rgba(42,157,143,.10);
+             text-align:center; margin-bottom:16px; border:2px solid var(--lijn);}
+  .vraag-label{display:inline-block; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+               color:var(--groen-donker); background:var(--groen-licht); border-radius:14px; padding:5px 12px; margin-bottom:18px;}
+  .vraag-tekst{font-size:2rem; font-weight:800; line-height:1.25; color:var(--tekst); word-wrap:break-word;}
+  .luister{background:var(--groen-licht); border:none; border-radius:50%; width:44px; height:44px; font-size:1.25rem;
+           margin-top:16px; cursor:pointer;}
+  .combo-flits{position:fixed; top:38%; left:50%; transform:translateX(-50%); font-size:2.2rem; font-weight:900;
+               color:var(--groen); z-index:20; animation:flits .9s forwards; pointer-events:none;}
+  @keyframes flits{0%{opacity:0; transform:translateX(-50%) scale(.6)}25%{opacity:1; transform:translateX(-50%) scale(1.15)}100%{opacity:0; transform:translateX(-50%) scale(1)}}
+
+  .antwoord-zone{background:var(--kaart); border-radius:24px; padding:20px; box-shadow:0 4px 18px rgba(42,157,143,.10); border:2px solid var(--lijn);}
+  .invul{width:100%; font-size:1.25rem; font-weight:600; padding:16px; border:none; border-radius:16px; text-align:center;
+         outline:none; background:var(--groen-licht); color:var(--tekst); margin-bottom:14px;}
+  .invul:focus{box-shadow:0 0 0 3px var(--groen);}
+  .feedback{border-radius:16px; padding:14px; margin-bottom:14px; font-size:.95rem; line-height:1.55; text-align:left;}
+  .feedback.goed{background:var(--groen-licht); border:2px solid var(--groen);}
+  .feedback.fout{background:#fdeee8; border:2px solid var(--fout);}
+  .feedback b{display:block; margin-bottom:4px;}
+  .chip{display:inline-block; background:var(--groen-licht); border-radius:20px; padding:8px 14px; font-size:.85rem;
+        margin:3px; cursor:pointer; border:2px solid transparent; color:var(--tekst);}
+  .chip.aan{background:var(--groen); border-color:var(--groen-donker); color:#fff; font-weight:700;}
+  .kaart{background:var(--kaart); border-radius:24px; padding:18px; box-shadow:0 4px 18px rgba(42,157,143,.10);
+         margin-bottom:14px; border:2px solid var(--lijn);}
+  .progress{height:12px; background:var(--lijn); border-radius:8px; overflow:hidden; margin:10px 0;}
+  .progress i{display:block; height:100%; background:linear-gradient(90deg,var(--groen),var(--accent)); border-radius:8px; transition:width .4s;}
+  .toast{position:fixed; top:16px; left:50%; transform:translateX(-50%); background:var(--tekst); color:#fff;
+         padding:10px 20px; border-radius:24px; font-size:.85rem; z-index:30; animation:fade 3s forwards; white-space:nowrap;}
+  @keyframes fade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+  .confetti{position:fixed; top:-10px; font-size:1.5rem; animation:val 2.6s linear forwards; z-index:25; pointer-events:none;}
+  @keyframes val{to{transform:translateY(105vh) rotate(360deg); opacity:.6;}}
+  .verberg{display:none;}
+  h2{font-size:1.1rem; margin-bottom:10px;}
+  .klein{font-size:.83rem; color:var(--grijs); line-height:1.55;}
+  .rond-ico{width:64px; height:64px; border-radius:50%; background:var(--groen-licht); display:flex; align-items:center;
+            justify-content:center; font-size:1.9rem; margin:0 auto 10px;}
+  .togglerij{display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--lijn); gap:10px;}
+  .togglerij:last-child{border:none;}
+  .switch{position:relative; width:52px; height:30px; flex:none;}
+  .switch input{opacity:0; width:0; height:0;}
+  .slider{position:absolute; inset:0; background:#d5ded9; border-radius:30px; transition:.25s; cursor:pointer;}
+  .slider:before{content:""; position:absolute; width:24px; height:24px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.25s;}
+  .switch input:checked + .slider{background:var(--groen);}
+  .switch input:checked + .slider:before{transform:translateX(22px);}
+  .sterren{font-size:2.6rem; letter-spacing:6px; margin:8px 0;}
+  .camino-svg{width:100%; height:auto; display:block; border-radius:16px;}
+  .camino-kaart{background:linear-gradient(180deg,#f2f8f4 0%,#e9f3ec 100%); overflow:hidden; padding:6px;}
+  .camino-prompt{font-size:.78rem; text-align:center; color:var(--groen-donker); background:var(--groen-licht);
+    border-radius:0 0 16px 16px; padding:8px 10px; margin-top:-6px;}
+  .uitleg-blok{background:#fff8e6; border:2px solid var(--accent); border-radius:16px; padding:14px; font-size:1rem; line-height:1.6; color:var(--tekst);}
+  .uitleg-blok .kopje{font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#a8781a; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+  .goed-antwoord{font-size:1.5rem; font-weight:800; margin:4px 0 10px;}
+  .sterren .uit{opacity:.22;}
+  .badge{display:inline-flex; align-items:center; gap:6px; background:var(--groen-licht); border-radius:12px; padding:8px 12px; font-size:.8rem; margin:3px;}
+  .spreek-status{font-size:.8rem; color:var(--groen-donker); text-align:center; min-height:20px; margin-bottom:8px;}
+  .stats{display:flex; gap:10px; margin-top:12px;}
+  .stat{background:rgba(255,255,255,.18); border-radius:14px; padding:8px 12px; font-size:.76rem; flex:1; text-align:center;}
+  .stat b{display:block; font-size:1.1rem;}
+</style>
+</head>
+<body>
+<header id="kop" class="verberg">
+  <div class="kop-rij">
+    <span class="combo" id="h-combo"></span>
+    <span class="kop-titel">🇪🇸 ¡Vamos!</span>
+  </div>
+  <div class="sessie-bar">
+    <span class="sessie-teller" id="h-teller"></span>
+    <div class="seg-bar"><i id="h-bar" style="width:0%"></i></div>
+  </div>
+</header>
+<main id="scherm"></main>
+<nav>
+  <button data-nav="huis" class="actief"><span class="ico">🏠</span>Home</button>
+  <button data-nav="oefen"><span class="ico">🎮</span>Spelen</button>
+  <button data-nav="woorden"><span class="ico">📚</span>Woorden</button>
+  <button data-nav="instellingen"><span class="ico">⚙️</span>Meer</button>
+</nav>
+<script>
+/* ============ DATA ============ */
+const DATA = [
+ {nl:"goedemorgen", es:"buenos días", topic:"Begroetingen", uitleg:"Letterlijk 'goede dagen'. Meervoud, want je wenst meerdere uren goed toe."},
+ {nl:"goedenavond", es:"buenas noches", topic:"Begroetingen", uitleg:"'Noches' is meervoud. Dit zeg je zowel 's avonds als bij het naar bed gaan."},
+ {nl:"tot ziens", es:"hasta luego", topic:"Begroetingen", uitleg:"Letterlijk 'tot later'. 'Hasta' = tot, en gebruik je in alle afscheidsgroeten."},
+ {nl:"hoe gaat het?", es:"¿cómo estás?", topic:"Begroetingen", uitleg:"Vragen openen met ¿. Informeel (jij-vorm); beleefd tegen vreemden: '¿cómo está usted?'."},
+ {nl:"heel goed, dank", es:"muy bien, gracias", topic:"Begroetingen", uitleg:"'Bien' = goed, 'muy' = heel. 'Gracias' staat altijd in deze vorm."},
+ {nl:"mijn naam is...", es:"me llamo...", topic:"Begroetingen", uitleg:"Letterlijk 'ik noem mezelf' (llamarse). Gebruikelijker dan 'mi nombre es'."},
+ {nl:"ik heb honger", es:"tengo hambre", topic:"Dagelijks leven", uitleg:"In het Spaans HEB je honger, je bent het niet. 'Tener' + 'hambre'."},
+ {nl:"ik heb dorst", es:"tengo sed", topic:"Dagelijks leven", uitleg:"Zelfde constructie: tener + sed. Vergelijk 'tengo hambre'."},
+ {nl:"ik ga naar het werk", es:"voy al trabajo", topic:"Dagelijks leven", uitleg:"'a + el' smelt samen tot 'al'. Dus nooit 'a el trabajo'."},
+ {nl:"ik word moe", es:"me canso", topic:"Dagelijks leven", uitleg:"'Cansarse' = moe worden, met 'me'. Spanjaarden zeggen: ik maak mezelf moe."},
+ {nl:"ik moet vroeg opstaan", es:"tengo que madrugar", topic:"Dagelijks leven", uitleg:"'Tener que' = moeten. 'Madrugar' = vroeg opstaan, van 'madrugada' (vroege ochtend)."},
+ {nl:"wat ben je aan het doen?", es:"¿qué estás haciendo?", topic:"Dagelijks leven", uitleg:"Aan het doen: estar + -ando. 'Estás' van 'estar', want het gaat om nú."},
+ {nl:"ik kijk tv", es:"veo la televisión", topic:"Dagelijks leven", uitleg:"'Veo' van 'ver'. Spanjaarden gebruiken vaker een lidwoord dan wij."},
+ {nl:"ik sta op om zeven uur", es:"me levanto a las siete", topic:"Dagelijks leven", uitleg:"'Levantarse' = zich oprichten, met 'me'. Om X uur = 'a las X'."},
+ {nl:"het ontbijt", es:"el desayuno", topic:"Eten & drinken", uitleg:"Manlijk: 'el'. Zelfde woord betekent ook 'ik ontbijt' als werkwoord."},
+ {nl:"ik wil een koffie", es:"quiero un café", topic:"Eten & drinken", uitleg:"'Quiero' van 'querer'. Beleefder bestellen: 'quisiera'."},
+ {nl:"de rekening, alstublieft", es:"la cuenta, por favor", topic:"Eten & drinken", uitleg:"'Cuenta' is vrouwelijk (la). De klassieke betaalzin naar de ober."},
+ {nl:"het smaakt lekker", es:"está rico", topic:"Eten & drinken", uitleg:"'Estar', niet 'ser': het gaat om hoe het nú smaakt (toestand)."},
+ {nl:"water", es:"agua", topic:"Eten & drinken", uitleg:"Vrouwelijk, maar je zegt 'el agua' vanwege de beklemtoonde a. Meervoud: 'las aguas'."},
+ {nl:"een broodje", es:"un bocadillo", topic:"Eten & drinken", uitleg:"Typisch Spaans broodje, vaak met jamón. Informeel ook 'bocata'."},
+ {nl:"ik eet graag vis", es:"me gusta el pescado", topic:"Eten & drinken", uitleg:"Letterlijk: het vis bevalt mij. Het ding is onderwerp, jij niet: 'me gusta el pescado'."},
+ {nl:"hoeveel kost dit?", es:"¿cuánto cuesta esto?", topic:"Winkelen & reizen", uitleg:"'Cuesta' voor één ding, 'cuestan' voor meerdere. Ook: '¿cuánto es?'."},
+ {nl:"waar is het station?", es:"¿dónde está la estación?", topic:"Winkelen & reizen", uitleg:"'Estar' voor locaties. Vaste combinatie: ¿dónde está...?"},
+ {nl:"ik zoek een hotel", es:"busco un hotel", topic:"Winkelen & reizen", uitleg:"'Buscar' = zoeken. Je zegt gewoon 'busco', zonder extra hulpwerkwoord."},
+ {nl:"een ticket naar Madrid", es:"un billete a Madrid", topic:"Winkelen & reizen", uitleg:"'Billete' = ticket, bestemming met 'a'. In Latijns-Amerika: 'pasaje'."},
+ {nl:"kan ik met de kaart betalen?", es:"¿puedo pagar con tarjeta?", topic:"Winkelen & reizen", uitleg:"'Poder' + infinitief = kunnen. Vragen openen met ¿."},
+ {nl:"links", es:"a la izquierda", topic:"Winkelen & reizen", uitleg:"Letterlijk 'aan de linkerzijde'. Rechts: 'a la derecha'. Beide vrouwelijk."},
+ {nl:"rechtdoor", es:"todo recto", topic:"Winkelen & reizen", uitleg:"Ook: 'sigue recto'. Niet verwarren met 'derecha' (rechts)."},
+ {nl:"ik ben blij", es:"estoy contento", topic:"Gevoelens", uitleg:"'Estar': hoe je je nú voelt. Man: 'contento', vrouw: 'contenta'."},
+ {nl:"ik ben moe", es:"estoy cansado", topic:"Gevoelens", uitleg:"Weer 'estar': tijdelijke toestand. Vrouwelijke vorm: 'cansada'."},
+ {nl:"het spijt me", es:"lo siento", topic:"Gevoelens", uitleg:"Letterlijk 'ik voel het'. Ook: 'perdón' of 'disculpe'."},
+ {nl:"ik begrijp het niet", es:"no lo entiendo", topic:"Gevoelens", uitleg:"'No' staat vóór het werkwoord: 'no entiendo', nooit 'entiendo no'."},
+ {nl:"kun je dat herhalen?", es:"¿puedes repetirlo?", topic:"Gevoelens", uitleg:"'Lo' plakt aan de infinitief: repetirlo. Jij-vorm; beleefd: '¿puede...?'."},
+ {nl:"geen probleem", es:"no hay problema", topic:"Gevoelens", uitleg:"'Hay' = er is/er zijn. Onveranderlijk, ook bij meervoud."},
+ {nl:"ik spreek een beetje Spaans", es:"hablo un poco de español", topic:"Gevoelens", uitleg:"'Hablo' van 'hablar'. Een taal spreken = hablar."},
+ {nl:"het huis", es:"la casa", topic:"Huis", uitleg:"Vrouwelijk: la casa. Thuis = 'en casa' (zonder lidwoord)."},
+ {nl:"de keuken", es:"la cocina", topic:"Huis", uitleg:"Betekent zowel keuken als kookkunst. Koken = 'cocinar'."},
+ {nl:"ik slaap slecht", es:"duermo mal", topic:"Huis", uitleg:"'Dormir' is onregelmatig: o wordt ue. 'Mal' = slecht, tegenover 'bien'."},
+ {nl:"het is rustig", es:"está tranquilo", topic:"Huis", uitleg:"'Estar': de toestand van nú. '¡Tranquilo!' zeg je ook als geruststelling."},
+ {nl:"de sleutels", es:"las llaves", topic:"Huis", uitleg:"Vrouwelijk en in het dagelijks gebruik altijd meervoud. De ll klinkt als j."},
+ {nl:"ik ruim mijn kamer op", es:"ordeno mi habitación", topic:"Huis", uitleg:"'Habitación' = kamer (ook 'cuarto'). 'Ordeno' van 'ordenar'."},
+ {nl:"hoe laat is het?", es:"¿qué hora es?", topic:"Tijd & weer", uitleg:"Letterlijk 'welk uur is het?'. Antwoord: 'son las...', behalve 'es la una'."},
+ {nl:"het is laat", es:"es tarde", topic:"Tijd & weer", uitleg:"Hier 'ser': laat zijn is een eigenschap van het moment, geen tijdelijke toestand."},
+ {nl:"het regent", es:"llueve", topic:"Tijd & weer", uitleg:"'Llover' is onregelmatig (o→ue). Er is geen 'het' in het Spaans: gewoon 'llueve'."},
+ {nl:"vandaag", es:"hoy", topic:"Tijd & weer", uitleg:"Gisteren = ayer, morgen = mañana. 'Mañana' betekent óók 'ochtend'!"},
+ {nl:"morgen ga ik fietsen", es:"mañana voy en bici", topic:"Tijd & weer", uitleg:"'En bici' is spreektaal voor op de fiets; voluit 'en bicicleta'."},
+ {nl:"overmorgen", es:"pasado mañana", topic:"Tijd & weer", uitleg:"Letterlijk 'na morgen': de dag ná morgen."}
+];
+const ONDERWERPEN = [...new Set(DATA.map(d=>d.topic))];
+
+/* ============ OPSLAG ============ */
+const SLEUTEL = "vamos-app-v2";
+const RAM = { data: null }; // fallback als localStorage geblokkeerd is
+function laden(){
+  try{ return JSON.parse(localStorage.getItem(SLEUTEL)) || null; }
+  catch(e){ try{ return RAM.data ? JSON.parse(RAM.data) : null; }catch(e2){ return null; } }
+}
+function bewaar(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){ RAM.data = JSON.stringify(S); } }
+function wisAlles(){ let ok=true; try{ localStorage.removeItem(SLEUTEL); }catch(e){ ok=false; } RAM.data=null; return ok; }
+let S = laden() || {
+  eersteKeer: true,
+  doelen: { perDag: 10, onderwerpen: [...ONDERWERPEN], richting: "beide" },
+  laatsteDoelVraag: 0,
+  spreekModus: false,
+  luisterModus: true,
+  voortgang: {},
+  dagTeller: { datum: vandaag(), gedaan: 0, correct: 0 },
+  streak: 0, laatsteDag: null, punten: 0, besteCombo: 0,
+  kmTotaal: 0, caminoNr: 1, gemistVorige: false
+};
+function vandaag(){ return new Date().toISOString().slice(0,10); }
+function nieuwRondje(){
+  if(S.dagTeller.datum !== vandaag()){
+    S.dagTeller = {datum: vandaag(), gedaan:0, correct:0};
+  }
+}
+
+/* ============ HULPJES ============ */
+const $ = id => document.getElementById(id);
+const scherm = $("scherm");
+function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),3000); }
+function flits(t){ const el=document.createElement("div"); el.className="combo-flits"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),950); }
+function feestje(){ for(let i=0;i<26;i++){ const c=document.createElement("div"); c.className="confetti"; c.textContent=["🎉","✨","⭐","🌟"][i%4]; c.style.left=Math.random()*100+"vw"; c.style.animationDelay=(Math.random()*.5)+"s"; document.body.appendChild(c); setTimeout(()=>c.remove(),3300);} }
+function spreek(t, lang){ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang=lang; u.rate=.9; speechSynthesis.speak(u); }
+function normaal(t){ return t.toLowerCase().trim().replace(/[¿?¡!.,]/g,"").replace(/\s+/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function niveau(){ return 1+Math.floor(S.punten/100); }
+
+/* ============ SRS ============ */
+const INTERVAL = [0, 5, 15, 1440, 4320, 10080];
+function klaarVoor(i){ const v=S.voortgang[i]; return !v || Date.now()>=v.dueAt; }
+function herhalingsPool(){ const p=[]; DATA.forEach((d,i)=>{ if(S.doelen.onderwerpen.includes(d.topic) && S.voortgang[i] && S.voortgang[i].niveau>0 && Date.now()>=S.voortgang[i].dueAt) p.push(i); }); return p; }
+
+/* ============ RENDER ============ */
+let NAV="huis";
+function render(){
+  nieuwRondje(); bewaar();
+  if(S.eersteKeer){ $("kop").classList.add("verberg"); toonIntro(); return; }
+  if(S.laatsteDoelVraag && Date.now()-S.laatsteDoelVraag > 14*24*3600*1000){ $("kop").classList.add("verberg"); toonDoelen(true); return; }
+  $("kop").classList.toggle("verberg", NAV!=="oefen" || !G.actief);
+  if(NAV==="huis") toonHuis();
+  else if(NAV==="oefen"){ if(!G.actief) toonStart(); }
+  else if(NAV==="woorden") toonWoorden();
+  else toonInstellingen();
+}
+
+/* --- Intro --- */
+function toonIntro(){
+  scherm.innerHTML = `
+  <div class="kaart" style="text-align:center; padding:30px 22px;">
+    <div class="rond-ico">🇪🇸</div>
+    <h2>Welkom bij ¡Vamos!</h2>
+    <p class="klein">Speel elke dag een kort potje Spaans. Eerst even je doelen instellen!</p>
+    <button class="knop" style="margin-top:16px;" onclick="toonDoelen(false)">Start →</button>
+  </div>`;
+}
+
+/* --- Doelen --- */
+function doelScherm(herhaling){
+  const d=S.doelen;
+  scherm.innerHTML = `
+  <div class="kaart">
+    <h2>${herhaling?"🕐 Tijd voor een check!":"🎯 Hoeveel per dag?"}</h2>
+    <p class="klein">${herhaling?"Kloppen je doelen nog? Pas gerust aan.":"Kies je dagdoel. Iets te veel is beter dan iets te weinig!"}</p>
+    <div>${[5,10,15,20].map(n=>`<button class="chip ${d.perDag===n?"aan":""}" onclick="zetDoel('perDag',${n})">${n} per dag</button>`).join("")}</div>
+  </div>
+  <div class="kaart">
+    <h2>Onderwerpen</h2>
+    <div>${ONDERWERPEN.map(o=>`<button class="chip ${d.onderwerpen.includes(o)?"aan":""}" onclick="toggleOnderwerp('${o}')">${o}</button>`).join("")}</div>
+  </div>
+  <div class="kaart">
+    <h2>Richting</h2>
+    <div>
+      <button class="chip ${d.richting==="beide"?"aan":""}" onclick="zetDoel('richting','beide')">Beide 🔄</button>
+      <button class="chip ${d.richting==="nl-es"?"aan":""}" onclick="zetDoel('richting','nl-es')">NL → ES</button>
+      <button class="chip ${d.richting==="es-nl"?"aan":""}" onclick="zetDoel('richting','es-nl')">ES → NL</button>
+    </div>
+    <p class="klein">Beide richtingen door elkaar leert het best. 😉</p>
+  </div>
+  <button class="knop" onclick="slaDoelenOp( ${herhaling} )">${herhaling?"Klaar!":"Opslaan en spelen →"}</button>`;
+}
+function toonDoelen(h){ doelScherm(h); }
+function zetDoel(k,v){ S.doelen[k]=v; bewaar(); doelScherm(!S.eersteKeer && S.laatsteDoelVraag>0 && Date.now()-S.laatsteDoelVraag>14*24*3600*1000); }
+function toggleOnderwerp(o){ const a=S.doelen.onderwerpen; const i=a.indexOf(o); i>=0?a.splice(i,1):a.push(o); bewaar(); doelScherm(!S.eersteKeer && S.laatsteDoelVraag>0 && Date.now()-S.laatsteDoelVraag>14*24*3600*1000); }
+function slaDoelenOp(herhaling){
+  S.laatsteDoelVraag=Date.now();
+  if(S.eersteKeer){ S.eersteKeer=false; bewaar(); toast("¡Listo! Je kunt altijd starten via Spelen 🥾"); gaNav("huis"); }
+  else { bewaar(); toast("Doelen aangepast ✓"); gaNav("huis"); }
+}
+
+/* --- Camino & motivatie --- */
+function huidigeEtappe(){
+  const km=S.kmTotaal||0; const h=ETAPPES.filter(e=>km>=e.km).pop();
+  return h?h.naam:"St-Jean-Pied-de-Port";
+}
+function caminoHtml(){
+  const km=S.kmTotaal||0;
+  const pct=Math.min(100,100*km/CAMINO_LEN);
+  return `<div class="camino-kaart">
+    <svg class="camino-svg" viewBox="0 0 360 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="lucht" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e8f4ec"/><stop offset="1" stop-color="#d3e8da"/>
+        </linearGradient>
+        <marker id="pijl" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#e9c46a"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="360" height="420" fill="url(#lucht)" rx="16"/>
+      <circle cx="308" cy="66" r="28" fill="#fdf0d5" opacity=".9"/>
+      <text x="20" y="80" font-size="20">🌲</text><text x="88" y="150" font-size="18">🌳</text>
+      <text x="176" y="70" font-size="18">🌲</text><text x="296" y="240" font-size="20">🌳</text>
+      <text x="20" y="240" font-size="18">⛰️</text><text x="170" y="262" font-size="16">⛰️</text>
+      <text x="70" y="345" font-size="16">🌻</text><text x="250" y="320" font-size="16">🌼</text>
+      <text x="150" y="160" font-size="16">🏡</text><text x="270" y="220" font-size="16">⛪</text>
+      <path id="camino-spoor-pad" d="M 22 388 C 110 388, 220 380, 268 356 C 322 328, 318 296, 236 288 C 148 280, 66 284, 46 254 C 28 224, 92 196, 172 196 C 252 196, 322 188, 322 152 C 322 118, 232 112, 152 112 C 82 112, 34 94, 62 64 C 92 34, 190 28, 262 28 C 306 28, 330 26, 342 22"
+        fill="none" stroke="#cfe0d4" stroke-width="17" stroke-linecap="round"/>
+      <path id="camino-lijn" d="M 22 388 C 110 388, 220 380, 268 356 C 322 328, 318 296, 236 288 C 148 280, 66 284, 46 254 C 28 224, 92 196, 172 196 C 252 196, 322 188, 322 152 C 322 118, 232 112, 152 112 C 82 112, 34 94, 62 64 C 92 34, 190 28, 262 28 C 306 28, 330 26, 342 22"
+        fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 11"/>
+      <path id="camino-gelopen" d="M 22 388 C 110 388, 220 380, 268 356 C 322 328, 318 296, 236 288 C 148 280, 66 284, 46 254 C 28 224, 92 196, 172 196 C 252 196, 322 188, 322 152 C 322 118, 232 112, 152 112 C 82 112, 34 94, 62 64 C 92 34, 190 28, 262 28 C 306 28, 330 26, 342 22"
+        fill="none" stroke="#2a9d8f" stroke-width="11" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"
+        style="transition:stroke-dashoffset .6s;" marker-end="url(#pijl)"/>
+      <g id="camino-etappes"></g>
+      <text id="camino-wandelaar" font-size="26" text-anchor="middle">🥾</text>
+    </svg>
+    <div class="camino-prompt">🥾 ${km} km gelopen van ${CAMINO_LEN} km · volgend doel: <b>${volgendeEtappe()}</b> (${volgendeKm()} km)</div>
+  </div>`;
+}
+function caminoPlaats(){
+  try{
+    const pad=document.getElementById("camino-lijn");
+    if(!pad || !pad.getTotalLength) return;
+    const totaal=pad.getTotalLength();
+    const km=S.kmTotaal||0;
+    // gelopen deel
+    const gelopen=document.getElementById("camino-gelopen");
+    gelopen.style.strokeDasharray = totaal+1;
+    gelopen.style.strokeDashoffset = Math.max(0, totaal+1 - (totaal*km/CAMINO_LEN));
+    // etappemarkeringen
+    const g=document.getElementById("camino-etappes");
+    g.innerHTML="";
+    ETAPPES.forEach((e,n)=>{
+      const pt=pad.getPointAtLength(Math.min(totaal, totaal*e.km/CAMINO_LEN));
+      const haal=km>=e.km;
+      const einde=n===ETAPPES.length-1;
+      const NS="http://www.w3.org/2000/svg";
+      const c=document.createElementNS(NS,"circle");
+      c.setAttribute("cx",pt.x); c.setAttribute("cy",pt.y);
+      c.setAttribute("r",einde?8:5.5);
+      c.setAttribute("fill",haal?"#2a9d8f":"#ffffff");
+      c.setAttribute("stroke",haal?"#1d7a70":"#9db8a6");
+      c.setAttribute("stroke-width","2.5");
+      g.appendChild(c);
+      if(einde){ // kerkje in Santiago
+        const t=document.createElementNS(NS,"text");
+        t.setAttribute("x",pt.x-6); t.setAttribute("y",pt.y-9);
+        t.setAttribute("font-size","15"); t.textContent="⛪";
+        g.appendChild(t);
+      }
+      const l=document.createElementNS(NS,"text");
+      l.setAttribute("x",pt.x); l.setAttribute("y",pt.y+(n%2? 20 : -10));
+      l.setAttribute("font-size","8.5"); l.setAttribute("text-anchor","middle");
+      l.setAttribute("fill",haal?"#1d7a70":"#7a8b8f");
+      l.setAttribute("font-weight",haal?"700":"400");
+      l.textContent=etappeKort(e.naam);
+      g.appendChild(l);
+    });
+    // wandelaar op het pad
+    const w=document.getElementById("camino-wandelaar");
+    const wp=pad.getPointAtLength(Math.min(totaal, totaal*km/CAMINO_LEN));
+    w.setAttribute("x",wp.x); w.setAttribute("y",wp.y+9);
+  }catch(e){ /* pad kon niet getekend worden */ }
+}
+function etappeKort(n){
+  return n.replace(" 🏁","")
+          .replace("St-Jean-Pied-de-Port","St-Jean")
+          .replace("Puente la Reina","P. la Reina")
+          .replace("Portomarín","Portomarín")
+          .replace("Palas de Rei","P. de Rei");
+}
+function volgendeEtappe(){ const e=ETAPPES.find(x=>x.km>(S.kmTotaal||0)); return e?e.naam:"Santiago"; }
+function volgendeKm(){ const e=ETAPPES.find(x=>x.km>(S.kmTotaal||0)); return e?e.km-(S.kmTotaal||0):0; }
+function gemistTekst(){
+  if(!S.laatsteDag || S.laatsteDag===vandaag()) return "";
+  const gisteren=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(S.laatsteDag===gisteren) return "";
+  const dagen=Math.round((new Date(vandaag())-new Date(S.laatsteDag))/86400000);
+  return `<div class="kaart" style="text-align:center; border-color:var(--accent);">
+    <h2>🕐 Welkom terug!</h2>
+    <p class="klein">Je liep ${dagen===1?"gisteren":dagen+" dagen"} niet op de Camino. Geen probleem: één ronde vandaag en je bent weer op weg. 🥾</p>
+  </div>`;
+}
+
+/* --- Home --- */
+function toonHuis(){
+  _toonHuis(); caminoPlaats();
+}
+function _toonHuis(){
+  const pct=Math.min(100, Math.round(100*S.dagTeller.gedaan/S.doelen.perDag));
+  const herh=herhalingsPool().length;
+  const geleerd=Object.values(S.voortgang).filter(v=>v.niveau>=3).length;
+  scherm.innerHTML = `
+  ${gemistTekst()}
+  <div class="kaart" style="text-align:center;">
+    <h2>Doel van vandaag</h2>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    <p class="klein">${S.dagTeller.gedaan} van ${S.doelen.perDag} ${pct>=100?"– gehaald! 🎉":""}</p>
+    <button class="knop" style="margin-top:12px;" onclick="gaNav('oefen')">${S.dagTeller.gedaan===0?"▶️ Speel ronde":"▶️ Nog een ronde"}</button>
+    ${herh>0?`<p class="klein" style="margin-top:10px;">🔁 ${herh} woord${herh>1?"en":""} klaar voor herhaling</p>`:""}
+  </div>
+  <div class="kaart">
+    <h2>🥾 Jouw Camino ${S.caminoNr>1?"#"+S.caminoNr:"naar Santiago"}</h2>
+    ${caminoHtml()}
+  </div>
+  <div class="kaart">
+    <h2>📊 Vorderingen</h2>
+    <div class="stats" style="margin:0 0 10px;">
+      <div class="stat" style="background:var(--groen-licht);"><b>🔥 ${S.streak}</b>streak</div>
+      <div class="stat" style="background:var(--groen-licht);"><b>${S.punten}</b>XP</div>
+      <div class="stat" style="background:var(--groen-licht);"><b>${niveau()}</b>niveau</div>
+    </div>
+    <p class="klein">🧠 Goed beheerst: <b>${geleerd}</b> van ${DATA.length} · Beste combo: <b>${S.besteCombo}×</b></p>
+    <div style="margin-top:10px;">${badgesHtml()}</div>
+  </div>
+  <div class="kaart" style="text-align:center;">
+    <h2>💡 Tip van de dag</h2>
+    <p class="klein">${DATA[Math.floor(Date.now()/86400000)%DATA.length].uitleg}</p>
+  </div>`;
+}
+function badgesHtml(){
+  const alle=[["🔥","3-daagse streak",S.streak>=3],["💯","100 XP",S.punten>=100],["🧠","10 woorden beheerst",Object.values(S.voortgang).filter(v=>v.niveau>=3).length>=10],["🌟","10× combo",S.besteCombo>=10]];
+  return alle.map(b=>`<span class="badge" style="opacity:${b[2]?1:.3}">${b[0]} ${b[1]}</span>`).join("");
+}
+
+/* ============ HET SPEL ============ */
+const RONDE_GROTE = 8;
+const KM_PER_GOED = 5; // elke goede vertaling = 5 km op de Camino
+const CAMINO_LEN = 780;
+const ETAPPES = [
+  {naam:"St-Jean-Pied-de-Port", km:0},{naam:"Roncesvalles", km:22},{naam:"Pamplona", km:66},
+  {naam:"Puente la Reina", km:92},{naam:"Estella", km:133},{naam:"Logroño", km:178},
+  {naam:"Burgos", km:240},{naam:"Frómista", km:280},{naam:"León", km:315},
+  {naam:"Astorga", km:370},{naam:"Ponferrada", km:410},{naam:"O Cebreiro", km:455},
+  {naam:"Sarria", km:555},{naam:"Portomarín", km:600},{naam:"Palas de Rei", km:730},
+  {naam:"Santiago 🏁", km:780}
+];
+let G = {actief:false};
+function toonStart(){
+  const herh=herhalingsPool().length;
+  scherm.innerHTML = `
+  <div class="kaart" style="text-align:center;">
+    <div class="rond-ico">🎮</div>
+    <h2>Nieuwe ronde</h2>
+    <p class="klein">${RONDE_GROTE} vragen. Goed antwoord = +XP, combo en ${KM_PER_GOED} km op je Camino. Fout? Niks aan de hand: de zin komt later in de ronde terug.</p>
+    <button class="knop" style="margin-top:14px;" onclick="startRonde()">▶️ Start</button>
+    ${herh>0?`<p class="klein" style="margin-top:10px;">🔁 ${herh} herhaling${herh>1?"en":""} in deze ronde</p>`:""}
+  </div>`;
+}
+function startRonde(){
+  const herh = herhalingsPool().slice(0,4);
+  let pool=[];
+  DATA.forEach((d,i)=>{ if(S.doelen.onderwerpen.includes(d.topic) && !herh.includes(i) && klaarVoor(i)) pool.push(i); });
+  pool.sort(()=>Math.random()-.5);
+  let idx=[...herh, ...pool.slice(0, RONDE_GROTE-herh.length)];
+  if(idx.length===0){ idx=DATA.map((d,i)=>i).filter(i=>S.doelen.onderwerpen.includes(DATA[i].topic)).sort(()=>Math.random()-.5).slice(0,RONDE_GROTE); }
+  if(idx.length===0){ toast("Kies eerst minstens één onderwerp!"); gaNav("instellingen"); return; }
+  G = {
+    actief:true, combo:0, totaal:idx.length, gedaan:0, goed:0, resterend:idx.length,
+    wachtrij:[], positie:0, teller:0, niveauTest:!!G.niveauTest,
+    items: idx.map(i=>({i, richting:S.doelen.richting==="beide"?(Math.random()<.5?"nl-es":"es-nl"):S.doelen.richting}))
+  };
+  render(); toonVraag();
+}
+function kopSpel(){
+  if(!G.actief) return;
+  $("h-combo").textContent = G.combo>=2 ? "🔥 "+G.combo+"×" : "combo "+G.combo+"×";
+  const klaar = Math.max(0, G.totaal - ((G.items.length-G.positie) + G.wachtrij.length));
+  $("h-teller").textContent = klaar+"/"+G.totaal;
+  $("h-bar").style.width = Math.min(100,Math.round(100*klaar/G.totaal))+"%";
+}
+function volgendeItem(){
+  if(G.wachtrij.length && G.teller>=3){ G.teller=0; return G.wachtrij.shift(); }
+  if(G.positie < G.items.length) return G.items[G.positie++];
+  if(G.wachtrij.length){ G.teller=0; return G.wachtrij.shift(); }
+  return null;
+}
+/* --- huidige item opslaan zodat beantwoord() het kan gebruiken --- */
+let HUIDIG=null;
+function toonVraag(){
+  const item=volgendeItem();
+  if(!item){ return eindeRonde(); }
+  HUIDIG=item;
+  const d=DATA[item.i];
+  const esNaarNl=item.richting==="es-nl";
+  const vraag=esNaarNl?d.es:d.nl;
+  scherm.innerHTML = `
+  <div class="vraagbord">
+    <div class="vraag-label">${esNaarNl?"Spaans → Nederlands":"Nederlands → Spaans"}${G.wachtrij&&G.wachtrij.length?" · 🔁":""}</div>
+    <div class="vraag-tekst">${vraag}</div>
+    ${esNaarNl?`<button class="luister" onclick="spreek('${d.es.replace(/'/g,"\\'")}','es-ES')">🔊</button>`:`<div class="klein" style="margin-top:14px;">Vertaal naar het Spaans</div>`}
+  </div>
+  <div class="antwoord-zone">
+    <input class="invul" id="invul" placeholder="${esNaarNl?"typ in het Nederlands":"typ in het Spaans"}" autocomplete="off" autocapitalize="off">
+    ${S.spreekModus?`<div class="spreek-status" id="spreek-status"></div>
+      <button class="knop sec" style="margin-bottom:10px;" onclick="spreekAntwoord('${esNaarNl?"nl-NL":"es-ES"}')">🎙️ Zeg het antwoord</button>`:""}
+    <button class="knop" onclick="beantwoord(false)">Controleren</button>
+    <button class="knop sec" style="margin-top:8px;" onclick="beantwoord(true)">😬 Weet ik niet</button>
+  </div>`;
+  const inv=$("invul");
+  if(inv && !S.spreekModus) inv.focus();
+  if(inv) inv.addEventListener("keydown",e=>{ if(e.key==="Enter") beantwoord(false); });
+  kopSpel();
+}
+function spreekAntwoord(lang){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ $("spreek-status").textContent="Spraakherkenning werkt hier niet 😕"; return; }
+  const r=new SR(); r.lang=lang; r.interimResults=false;
+  $("spreek-status").textContent="🎧 Ik luister...";
+  r.onresult=e=>{ $("invul").value=e.results[0][0].transcript; $("spreek-status").textContent=""; };
+  r.onerror=()=>{ $("spreek-status").textContent="Probeer opnieuw 🎙️"; };
+  r.start();
+}
+function beantwoord(gegeven){
+  if(!HUIDIG) return;
+  const item=HUIDIG; HUIDIG=null;
+  const d=DATA[item.i];
+  const esNaarNl=item.richting==="es-nl";
+  const goed=esNaarNl?d.nl:d.es;
+  const geantwoord=normaal($("invul")?$("invul").value:"");
+  const ok=!gegeven && geantwoord!=="" && (geantwoord===normaal(goed) || (goed.includes("...")&&normaal(goed.split("...")[0])===geantwoord));
+  // SRS
+  if(!S.voortgang[item.i]) S.voortgang[item.i]={niveau:0,dueAt:0};
+  if(ok){ S.voortgang[item.i].niveau=Math.min(5,S.voortgang[item.i].niveau+1); }
+  else { S.voortgang[item.i].niveau=0; }
+  S.voortgang[item.i].dueAt=Date.now()+(INTERVAL[S.voortgang[item.i].niveau]||10080)*60000+Math.floor(Math.random()*60000);
+  // game & stats
+  G.gedaan++; G.teller++;
+  const oudeNiveau=niveau();
+  let behaald=0;
+  if(ok){
+    G.goed++; G.combo++;
+    if(G.combo>S.besteCombo) S.besteCombo=G.combo;
+    behaald=10+Math.min(20,(G.combo-1)*2);
+    S.punten+=behaald;
+    S.kmTotaal=(S.kmTotaal||0)+KM_PER_GOED;
+    if(S.kmTotaal>=CAMINO_LEN){
+      S.kmTotaal=0; S.caminoNr=(S.caminoNr||1)+1;
+      toast("🏆 Je bereikte Santiago! Camino #"+S.caminoNr+" begint.");
+      feestje();
+    }
+    if(G.combo>=3) flits("🔥 "+G.combo+"×");
+  } else {
+    G.combo=0; S.punten+=2;
+    G.wachtrij.push(item); // later in de ronde terug, zonder straf
+  }
+  S.dagTeller.gedaan++;
+  if(ok) S.dagTeller.correct++;
+  if(S.laatsteDag!==vandaag()){
+    const gisteren=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    S.streak=(S.laatsteDag===gisteren)?S.streak+1:1; S.laatsteDag=vandaag();
+  }
+  bewaar();
+  const nieuwNiveau=niveau();
+  if(nieuwNiveau>oudeNiveau){ toast("🎉 Niveau "+nieuwNiveau+" bereikt!"); feestje(); }
+  // feedback
+  const jouw=( gegeven?"(geweten niet)" : ($("invul")&&$("invul").value)||"–");
+  scherm.innerHTML = `
+  <div class="antwoord-zone">
+    <div class="feedback ${ok?"goed":"fout"}">
+      <b>${ok?(G.combo>=3?"🔥 "+G.combo+"× combo! +"+behaald+" XP":"✅ ¡Muy bien! +"+behaald+" XP"):"💬 Jij zei: "+jouw}</b>
+      ${ok?"":`<div class="goed-antwoord">✅ ${goed}</div>`}
+    </div>
+    <div class="uitleg-blok" style="margin-bottom:14px;">
+      <div class="kopje">💡 Waarom?</div>
+      ${d.uitleg}
+      ${S.luisterModus?`<div style="margin-top:8px;"><button class="chip" onclick="spreek('${d.es.replace(/'/g,"\\'")}','es-ES')">🔊 Beluister: ${d.es}</button></div>`:""}
+    </div>
+    <button class="knop" onclick="toonVraag()">Volgende →</button>
+  </div>`;
+  kopSpel();
+}
+function eindeRonde(){
+  if(!G.actief) return;
+  G.actief=false; HUIDIG=null;
+  const pct=G.gedaan?Math.round(100*G.goed/G.gedaan):0;
+  const sterren=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const kmVandaag=S.dagTeller.correct*KM_PER_GOED;
+  const dagDoelVol = S.dagTeller.gedaan>=S.doelen.perDag;
+  $("kop").classList.add("verberg");
+  scherm.innerHTML = `
+  <div class="kaart" style="text-align:center; padding:30px 22px;">
+    <div class="rond-ico">${sterren===3?"🏆":"🏁"}</div>
+    <h2>${sterren===3?"¡Perfecto!":sterren===2?"Goed gedaan!":"Ronde klaar!"}</h2>
+    <div class="sterren"><span class="${sterren>=1?"":"uit"}">⭐</span><span class="${sterren>=2?"":"uit"}">⭐</span><span class="${sterren>=3?"":"uit"}">⭐</span></div>
+    <p class="klein">${G.goed} van ${G.gedaan} pogingen goed (${pct}%) · 🥾 ${kmVandaag} km vandaag gelopen</p>
+    <div style="margin:12px 0;">
+      <span class="badge">🔥 Streak: ${S.streak}</span>
+      <span class="badge">✨ ${S.punten} XP · niveau ${niveau()}</span>
+      <span class="badge">🔥 Beste combo: ${S.besteCombo}×</span>
+    </div>
+    ${dagDoelVol?`<p class="klein">🎯 Dagelijkse doel gehaald!</p>`:`<p class="klein">🎯 Nog ${Math.max(0,S.doelen.perDag-S.dagTeller.gedaan)} oefeningen voor je dagdoel</p>`}
+    <button class="knop" style="margin-top:12px;" onclick="startRonde()">▶️ Nog een ronde</button>
+    <button class="knop sec" style="margin-top:8px;" onclick="gaNav('huis')">Naar overzicht</button>
+  </div>`;
+  if(pct>=70) feestje();
+  if(sterren===3) feestje();
+  if(dagDoelVol) toast("🎯 Dagdoel gehaald!");
+  bewaar();
+}
+function STERRENOK(s){ return s; }
+
+/* --- Woorden --- */
+function toonWoorden(){
+  scherm.innerHTML = `
+  <div class="kaart">
+    <h2>📚 Woordenschat (${DATA.length})</h2>
+    <p class="klein">Tik aan om te beluisteren. 🧠 = beheerst · 🔁 = herhalen · 🆕 = nieuw.</p>
+    ${DATA.map((d,i)=>{
+      if(!S.doelen.onderwerpen.includes(d.topic)) return "";
+      const v=S.voortgang[i];
+      const ico=!v||v.niveau===0?"🆕":(v.niveau>=3?"🧠":"🔁");
+      return `<div class="togglerij" onclick="spreek('${d.es.replace(/'/g,"\\'")}','es-ES')">
+        <div><b>${d.es}</b><br><span class="klein">${d.nl} · ${d.topic}</span></div>
+        <span style="font-size:1.3rem;">${ico}</span></div>`;
+    }).join("")}
+  </div>`;
+}
+
+/* --- Instellingen --- */
+function toonInstellingen(){
+  scherm.innerHTML = `
+  <div class="kaart">
+    <h2>⚙️ Instellingen</h2>
+    <div class="togglerij">
+      <div><b>🎙️ Spreken</b><br><span class="klein">Antwoorden inspreken met de microfoon</span></div>
+      <label class="switch"><input type="checkbox" ${S.spreekModus?"checked":""} onchange="S.spreekModus=this.checked;bewaar();toast(this.checked?'Spreken aan 🎙️':'Spreken uit');render()"><span class="slider"></span></label>
+    </div>
+    <div class="togglerij">
+      <div><b>🎧 Luisteren</b><br><span class="klein">Spaans voorlezen</span></div>
+      <label class="switch"><input type="checkbox" ${S.luisterModus?"checked":""} onchange="S.luisterModus=this.checked;bewaar()"><span class="slider"></span></label>
+    </div>
+  </div>
+  <div class="kaart">
+    <h2>🎯 Doelen</h2>
+    <p class="klein">Dagdoel: ${S.doelen.perDag} · Richting: ${S.doelen.richting} · Onderwerpen: ${S.doelen.onderwerpen.join(", ")}</p>
+    <button class="knop sec" style="margin-top:10px;" onclick="toonDoelen(false)">Aanpassen</button>
+  </div>
+  <div class="kaart">
+    <h2>📤 Delen</h2>
+    <p class="klein">Stuur dit bestand door (mail, WhatsApp, AirDrop). De ontvanger opent het in Safari en zet het op zijn beginscherm; iedereen houdt zijn eigen voortgang.</p>
+  </div>
+  <div class="kaart">
+    <h2>🗑️ Opnieuw beginnen</h2>
+    <button class="knop sec" onclick="if(confirm('Alles wissen?')){wisAlles();location.reload();}">Voortgang wissen</button>
+  </div>`;
+}
+
+/* --- Nav --- */
+function gaNav(n){ NAV=n; G.actief = (n==="oefen") ? G.actief : false; document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("actief", b.dataset.nav===n)); render(); window.scrollTo(0,0); }
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>gaNav(b.dataset.nav)));
+render();
+</script>
+</body>
+</html>
